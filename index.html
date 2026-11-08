@@ -163,7 +163,7 @@ td.num { text-align: right; width: 2.5em; }
 <script>
 (function () {
   // Pega aquí la URL de la aplicación web de Google Apps Script
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyu7dWgNaeVOp186XvgjPaNXCb-Vp0S1w5hhFgyQIY2uowh7zlLvNiUyXqp06CuhdnP/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwE_TUG7ptV7tRrvPPSLKEWqa5TIEmz961R_G8DuAVnJiC6f0X-jIq_5WN0bPsG5tkk/exec";
 
   const PLAYERS = ["Marcial", "Luis", "Xavi", "Juli", "Jesús"];
   const OPTIONS = ["WIN", "HIGH", "SAFE", "LOW", "BOTTOM"];
@@ -302,7 +302,7 @@ td.num { text-align: right; width: 2.5em; }
     box.appendChild(table);
     const leyenda = document.createElement("div");
     leyenda.className = "msg";
-    [["WIN", "75 % o más de votos en WIN, o el más votado (puede haber varios)"], ["HIGH", "desde el 60 %"], ["SAFE", "desde el 40 %"],
+    [["WIN", "75 % o más de votos en WIN, o el que más votos WIN tiene (mínimo uno; puede haber varios)"], ["HIGH", "desde el 60 %"], ["SAFE", "desde el 40 %"],
      ["LOW", "desde el 20 %"], ["BOTTOM", "menos del 20 %"], ["OUT", "no vino: no puntúa"]].forEach(([cat, txt]) => {
       const chip = document.createElement("span");
       chip.className = "cat cat-" + cat;
