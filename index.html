@@ -159,6 +159,8 @@ td.num { text-align: right; width: 2.5em; }
     <div class="results" id="clas-tabla"></div>
     <h2 style="margin-top: 16px;">Recap de la jornada</h2>
     <div class="recap" id="recap"></div>
+    <button type="button" id="regen-btn" hidden>Regenerar recap para todos</button>
+    <p class="msg" id="regen-msg"></p>
   </section>
   </div>
 </main>
@@ -166,7 +168,7 @@ td.num { text-align: right; width: 2.5em; }
 <script>
 (function () {
   // Pega aquí la URL de la aplicación web de Google Apps Script
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzKOwvjelo9-u7U2hTY7TObcuF9Dk-xooMajuavb8K_hoMSuT6rc-uczPfATen-G-Gx/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw9QK4Hnkp2kErlkkKJDobPpjvjrMQafCJA20AsS8NcmEwjLJ521O7QQqR3mI7VvqZQ/exec";
 
   const PLAYERS = ["Marcial", "Luis", "Xavi", "Juli", "Jesús"];
   const OPTIONS = ["WIN", "HIGH", "SAFE", "LOW", "BOTTOM"];
@@ -249,6 +251,7 @@ td.num { text-align: right; width: 2.5em; }
     const voter = $("name").value;
     $("vote-block").hidden = !voter;
     $("advance-block").hidden = voter !== CONTROLLER;
+    $("regen-btn").hidden = voter !== CONTROLLER;
     $("vote-msg").textContent = "";
     if (voter) { buildPickers(voter); refreshTaken(); }
   });
@@ -517,6 +520,7 @@ td.num { text-align: right; width: 2.5em; }
     if (!j) return;
     const box = $("recap");
     box.textContent = "Preparando el recap…";
+    $("regen-btn").hidden = $("name").value !== CONTROLLER;
     try {
       const r = await fetch(SCRIPT_URL + "?recap=" + encodeURIComponent(j));
       const d = await r.json();
@@ -549,6 +553,29 @@ td.num { text-align: right; width: 2.5em; }
       $("spinner").hidden = true;
     }
   }
+
+  $("regen-btn").addEventListener("click", async () => {
+    const msg = $("regen-msg");
+    msg.textContent = "";
+    if ($("name").value !== CONTROLLER) return;
+    const clave = prompt("Clave de Marcial para regenerar el recap de esta jornada:");
+    if (!clave) return;
+    const j = $("jornada-sel").value;
+    $("regen-btn").disabled = true;
+    try {
+      const data = await post({ action: "regenerarRecap", clave: clave, jornada: Number(j) });
+      if (data.ok) {
+        if ($("jornada-sel").value === j) $("recap").textContent = data.texto || "Sin votos en esta jornada todavía.";
+        msg.textContent = "Recap regenerado para todos.";
+      } else {
+        msg.textContent = data.error;
+      }
+    } catch (e) {
+      msg.textContent = "No se pudo regenerar el recap.";
+    } finally {
+      $("regen-btn").disabled = false;
+    }
+  });
 
   $("advance-btn").addEventListener("click", async () => {
     const msg = $("advance-msg");
