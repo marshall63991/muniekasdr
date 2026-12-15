@@ -85,6 +85,7 @@ td.num { text-align: right; width: 2.5em; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
 .chip { min-width: 0; display: inline-block; padding: 2px 6px; margin: 2px; border-radius: 6px; font-size: 12px; }
+.recap { white-space: pre-line; font-size: 14px; line-height: 1.6; color: var(--fg); }
 .total { font-size: 13px; color: var(--muted); }
 </style>
 </head>
@@ -156,6 +157,8 @@ td.num { text-align: right; width: 2.5em; }
     <select id="jornada-sel"></select>
     <p class="msg">Los votos son anónimos: se ven las opciones que recibió cada muñeka, no quién las dio.</p>
     <div class="results" id="clas-tabla"></div>
+    <h2 style="margin-top: 16px;">Recap de la jornada</h2>
+    <div class="recap" id="recap"></div>
   </section>
   </div>
 </main>
@@ -163,7 +166,7 @@ td.num { text-align: right; width: 2.5em; }
 <script>
 (function () {
   // Pega aquí la URL de la aplicación web de Google Apps Script
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwE_TUG7ptV7tRrvPPSLKEWqa5TIEmz961R_G8DuAVnJiC6f0X-jIq_5WN0bPsG5tkk/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzKOwvjelo9-u7U2hTY7TObcuF9Dk-xooMajuavb8K_hoMSuT6rc-uczPfATen-G-Gx/exec";
 
   const PLAYERS = ["Marcial", "Luis", "Xavi", "Juli", "Jesús"];
   const OPTIONS = ["WIN", "HIGH", "SAFE", "LOW", "BOTTOM"];
@@ -438,7 +441,7 @@ td.num { text-align: right; width: 2.5em; }
       sel.value = lista.includes(prev) ? prev : String(jornada);
     }
     if (!sel.dataset.bound) {
-      sel.addEventListener("change", () => { renderClasificacion(); renderMvp(); });
+      sel.addEventListener("change", () => { renderClasificacion(); renderMvp(); loadRecap(); });
       sel.dataset.bound = "1";
     }
 
@@ -506,6 +509,22 @@ td.num { text-align: right; width: 2.5em; }
     });
     table.appendChild(tbody);
     box.appendChild(table);
+  }
+
+  // Recap de la jornada elegida en Clasificación (lo guarda el script en la hoja)
+  async function loadRecap() {
+    const j = $("jornada-sel").value;
+    if (!j) return;
+    const box = $("recap");
+    box.textContent = "Preparando el recap…";
+    try {
+      const r = await fetch(SCRIPT_URL + "?recap=" + encodeURIComponent(j));
+      const d = await r.json();
+      if ($("jornada-sel").value !== j) return; // se ha cambiado de jornada mientras tanto
+      box.textContent = d.texto || "Sin votos en esta jornada todavía.";
+    } catch (e) {
+      box.textContent = "No se pudo cargar el recap.";
+    }
   }
 
   async function refresh() {
@@ -599,6 +618,7 @@ td.num { text-align: right; width: 2.5em; }
     document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === b));
     document.querySelectorAll(".panel").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.tab));
     renderMvp();
+    if (b.dataset.tab === "clasificacion") loadRecap();
   }));
 
   refresh();
